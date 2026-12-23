@@ -1,0 +1,229 @@
+--[[
+    Painel de Usuário - Estilo Adopt Me (v4)
+    - Avatar com fundo TRANSPARENTE
+    - Username em CAPS LOCK, negrito, bem grande
+    - Texto literal: "Kangaroo+ Value" (sem :, sem número, sem emoji)
+    - X pequeno pra fechar
+    - Arrastável + redimensionável
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- ========== CONFIG ==========
+local BACKGROUND_IMAGE = "" -- "rbxassetid://ID" ou "" para gradiente rosa
+local PANEL_POSITION = UDim2.new(0, 20, 0, 20)
+
+-- ========== LIMPAR ANTIGO ==========
+if game.CoreGui:FindFirstChild("UserPanel") then
+    game.CoreGui.UserPanel:Destroy()
+end
+
+-- ========== UI PRINCIPAL ==========
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "UserPanel"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game.CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 360, 0, 170)
+MainFrame.Position = PANEL_POSITION
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 160, 210)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 20)
+MainCorner.Parent = MainFrame
+
+local UIScale = Instance.new("UIScale")
+UIScale.Scale = 1
+UIScale.Parent = MainFrame
+
+-- Fundo: imagem ou gradiente rosa/roxo
+if BACKGROUND_IMAGE ~= "" then
+    local BgImage = Instance.new("ImageLabel")
+    BgImage.Size = UDim2.new(1, 0, 1, 0)
+    BgImage.BackgroundTransparency = 1
+    BgImage.Image = BACKGROUND_IMAGE
+    BgImage.ScaleType = Enum.ScaleType.Crop
+    BgImage.ZIndex = 0
+    BgImage.Parent = MainFrame
+
+    local BgCorner = Instance.new("UICorner")
+    BgCorner.CornerRadius = UDim.new(0, 20)
+    BgCorner.Parent = BgImage
+else
+    local Gradient = Instance.new("UIGradient")
+    Gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 150, 200)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 120, 255)),
+    })
+    Gradient.Rotation = 45
+    Gradient.Parent = MainFrame
+end
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Color3.fromRGB(150, 80, 200)
+Stroke.Thickness = 3
+Stroke.Parent = MainFrame
+
+-- ========== AVATAR (SEM FUNDO) ==========
+local AvatarFrame = Instance.new("Frame")
+AvatarFrame.Size = UDim2.new(0, 110, 0, 110)
+AvatarFrame.Position = UDim2.new(0, 20, 0.5, -55)
+AvatarFrame.BackgroundTransparency = 1
+AvatarFrame.BorderSizePixel = 0
+AvatarFrame.ZIndex = 2
+AvatarFrame.Parent = MainFrame
+
+local AvatarImage = Instance.new("ImageLabel")
+AvatarImage.Size = UDim2.new(1, 0, 1, 0)
+AvatarImage.BackgroundTransparency = 1
+AvatarImage.Image = ""
+AvatarImage.ScaleType = Enum.ScaleType.Fit
+AvatarImage.ZIndex = 3
+AvatarImage.Parent = AvatarFrame
+
+-- ========== USERNAME (CAPS LOCK, NEGRITO, GRANDE) ==========
+local UsernameLabel = Instance.new("TextLabel")
+UsernameLabel.Size = UDim2.new(1, -150, 0, 40)
+UsernameLabel.Position = UDim2.new(0, 140, 0, 20)
+UsernameLabel.BackgroundTransparency = 1
+UsernameLabel.Text = string.upper(LocalPlayer.Name)
+UsernameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+UsernameLabel.Font = Enum.Font.GothamBlack
+UsernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+UsernameLabel.TextStrokeTransparency = 0.3
+UsernameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+UsernameLabel.TextScaled = true
+UsernameLabel.ZIndex = 2
+UsernameLabel.Parent = MainFrame
+
+local UsernameSizeConstraint = Instance.new("UITextSizeConstraint")
+UsernameSizeConstraint.MaxTextSize = 28
+UsernameSizeConstraint.Parent = UsernameLabel
+
+-- ========== "Kangaroo+ Value" (TEXTO LITERAL, SEM NÚMERO) ==========
+local ValueFrame = Instance.new("Frame")
+ValueFrame.Size = UDim2.new(1, -150, 0, 44)
+ValueFrame.Position = UDim2.new(0, 140, 0, 70)
+ValueFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+ValueFrame.BackgroundTransparency = 0.15
+ValueFrame.BorderSizePixel = 0
+ValueFrame.ZIndex = 2
+ValueFrame.Parent = MainFrame
+
+local ValueCorner = Instance.new("UICorner")
+ValueCorner.CornerRadius = UDim.new(0, 12)
+ValueCorner.Parent = ValueFrame
+
+local ValueLabel = Instance.new("TextLabel")
+ValueLabel.Size = UDim2.new(1, -10, 1, 0)
+ValueLabel.Position = UDim2.new(0, 5, 0, 0)
+ValueLabel.BackgroundTransparency = 1
+ValueLabel.Text = "Kangaroo+ Value"
+ValueLabel.TextColor3 = Color3.fromRGB(100, 50, 150)
+ValueLabel.Font = Enum.Font.GothamBlack
+ValueLabel.TextScaled = true
+ValueLabel.ZIndex = 3
+ValueLabel.Parent = ValueFrame
+
+local ValueSizeConstraint = Instance.new("UITextSizeConstraint")
+ValueSizeConstraint.MaxTextSize = 20
+ValueSizeConstraint.Parent = ValueLabel
+
+-- ========== BOTÃO X PEQUENO ==========
+local CloseButton = Instance.new("TextButton")
+CloseButton.Size = UDim2.new(0, 22, 0, 22)
+CloseButton.Position = UDim2.new(1, -28, 0, 8)
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 80, 120)
+CloseButton.BorderSizePixel = 0
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 12
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.ZIndex = 5
+CloseButton.Parent = MainFrame
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseButton
+
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- ========== GRIP DE REDIMENSIONAR ==========
+local ResizeGrip = Instance.new("TextButton")
+ResizeGrip.Size = UDim2.new(0, 22, 0, 22)
+ResizeGrip.Position = UDim2.new(1, -26, 1, -26)
+ResizeGrip.BackgroundColor3 = Color3.fromRGB(150, 80, 200)
+ResizeGrip.BackgroundTransparency = 0.2
+ResizeGrip.BorderSizePixel = 0
+ResizeGrip.Text = "↘"
+ResizeGrip.TextColor3 = Color3.fromRGB(255, 255, 255)
+ResizeGrip.TextSize = 14
+ResizeGrip.Font = Enum.Font.GothamBold
+ResizeGrip.ZIndex = 5
+ResizeGrip.Parent = MainFrame
+
+local ResizeCorner = Instance.new("UICorner")
+ResizeCorner.CornerRadius = UDim.new(0, 6)
+ResizeCorner.Parent = ResizeGrip
+
+local resizing = false
+local startMouse = nil
+local startScale = nil
+
+ResizeGrip.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = true
+        startMouse = input.Position
+        startScale = UIScale.Scale
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - startMouse
+        local newScale = startScale + (delta.X + delta.Y) / 400
+        newScale = math.clamp(newScale, 0.5, 2.5)
+        UIScale.Scale = newScale
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = false
+    end
+end)
+
+-- ========== CARREGAR AVATAR TRANSPARENTE ==========
+task.spawn(function()
+    local ok, content = pcall(function()
+        return Players:GetUserThumbnailAsync(
+            LocalPlayer.UserId,
+            Enum.ThumbnailType.AvatarBust,
+            Enum.ThumbnailSize.Size420x420
+        )
+    end)
+    if ok and content then
+        AvatarImage.Image = content
+    else
+        local ok2, content2 = pcall(function()
+            return Players:GetUserThumbnailAsync(
+                LocalPlayer.UserId,
+                Enum.ThumbnailType.HeadShot,
+                Enum.ThumbnailSize.Size420x420
+            )
+        end)
+        if ok2 and content2 then
+            AvatarImage.Image = content2
+        end
+    end
+end)
